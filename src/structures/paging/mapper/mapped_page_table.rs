@@ -71,7 +71,7 @@ impl<P: PageTableFrameMapping> Mapper<Size1GiB> for MappedPageTable<'_, P> {
             allocator,
         )?;
 
-        if !p3[page.p3_index()].is_unused() {
+        if p3[page.p3_index()].flags().contains(PageTableFlags::PRESENT) {
             return Err(MapToError::PageAlreadyMapped(frame));
         }
         p3[page.p3_index()].set_addr(frame.start_address(), flags | PageTableFlags::HUGE_PAGE);
@@ -196,7 +196,7 @@ impl<P: PageTableFrameMapping> Mapper<Size2MiB> for MappedPageTable<'_, P> {
             allocator,
         )?;
 
-        if !p2[page.p2_index()].is_unused() {
+        if p2[page.p2_index()].flags().contains(PageTableFlags::PRESENT) {
             return Err(MapToError::PageAlreadyMapped(frame));
         }
         p2[page.p2_index()].set_addr(frame.start_address(), flags | PageTableFlags::HUGE_PAGE);
@@ -346,7 +346,7 @@ impl<P: PageTableFrameMapping> Mapper<Size4KiB> for MappedPageTable<'_, P> {
             allocator,
         )?;
 
-        if !p1[page.p1_index()].is_unused() {
+        if p1[page.p1_index()].flags().contains(PageTableFlags::PRESENT) {
             return Err(MapToError::PageAlreadyMapped(frame));
         }
         p1[page.p1_index()].set_frame(frame, flags);
